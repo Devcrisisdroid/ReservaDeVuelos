@@ -1,20 +1,20 @@
+import java.util.Locale;
 import java.util.Scanner;
 
 public class ReservaDeVuelos {
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
+        sc.useLocale(Locale.US);  // Fija el punto como separador decimal para evitar conflictos por configuración regional
         int asientos = 200;
         String repetir = "Si";
 
-        // Estructura de Repetición
         while (asientos > 0 && repetir.equalsIgnoreCase("Si")) {
             System.out.println("\nAsientos disponibles: " + asientos);
             System.out.print("Horas faltantes para el vuelo: ");
             int horas = sc.nextInt();
             sc.nextLine();
 
-            // Estructura de Selección
             if (!validarTiempo(horas)) {
                 System.out.println("Reserva rechazada: tiempo fuera del rango permitido (48 a 720 horas).");
             } else {
@@ -34,10 +34,10 @@ public class ReservaDeVuelos {
                     escala = sc.nextLine();
                 }
 
-                System.out.print("Clase (1=Estándar [1 maleta/23kg], 2=Preferencial [2 maletas/30kg]): ");
+                System.out.print("Clase (1=Estándar [1 maleta/hasta 23kg], 2=Preferencial [2 maletas/hasta 30kg]): ");
                 int clase = sc.nextInt();
                 System.out.print("Cantidad de maletas: "); int maletas = sc.nextInt();
-                System.out.print("Peso total (kg): "); double peso = sc.nextDouble();
+                System.out.print("Peso total (kg): "); double peso = sc.nextDouble();  // Si es decimal, usar el punto como separador (ej: 15.8 kg)
                 sc.nextLine();
 
                 if (validarEquipaje(clase, maletas, peso)) {
@@ -60,7 +60,7 @@ public class ReservaDeVuelos {
         System.out.println("Fin del sistema.");
         sc.close();
     }
-    // Funciones
+
     public static boolean validarTiempo(int horas) {
         return horas >= 48 && horas <= 720;
     }
@@ -74,8 +74,10 @@ public class ReservaDeVuelos {
     }
 
     public static boolean validarEquipaje(int clase, int maletas, double peso) {
-        if (clase == 1) return maletas >= 0 && maletas <= 1 && peso >= 0 && peso <= 23;
-        if (clase == 2) return maletas >= 0 && maletas <= 2 && peso >= 0 && peso <= 30;
+        if (maletas < 0 || peso < 0) return false;
+        if (maletas == 0) return (clase == 1 || clase == 2) && peso == 0;
+        if (clase == 1) return maletas == 1 && peso <= 23;
+        if (clase == 2) return maletas <= 2 && peso <= 30;
         return false;
     }
 }
